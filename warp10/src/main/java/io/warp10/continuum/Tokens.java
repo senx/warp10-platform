@@ -697,6 +697,13 @@ public class Tokens {
       };
     };
 
+    // Attempt to load the token file immediately
+    try {
+      Tokens.loadTokens(file);
+    } catch (Throwable th) {
+      LOG.error("Error during initial token file load.", th);
+    }
+
     t.setName("[Token Manager]");
     t.setDaemon(true);
     t.start();
