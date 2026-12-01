@@ -76,6 +76,9 @@ public class CALL extends NamedWarpScriptFunction implements WarpScriptStackFunc
     public ProcessPool(String path) {
       this.builder = new ProcessBuilder(path);
 
+      // accumulation on stderr can freeze the process. so, discard everything.
+      this.builder.redirectError(ProcessBuilder.Redirect.to(new File("/dev/null")));
+
       // Make sure to terminate child processes
       Thread hook = new Thread() {
         @Override
