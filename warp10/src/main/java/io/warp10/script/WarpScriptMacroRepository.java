@@ -1,5 +1,5 @@
 //
-//   Copyright 2018-2021  SenX S.A.S.
+//   Copyright 2018-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -241,6 +241,14 @@ public class WarpScriptMacroRepository extends Thread {
     Macro macro = null;
     synchronized(macros) {
       macro = (Macro) macros.get(name);
+    }
+
+    boolean ondemand = WarpScriptMacroRepository.ondemand;
+
+    // If force is true, force ondemand and nullify macro
+    if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+      ondemand = true;
+      macro = null;
     }
 
     // Check if macro has expired when ondemand loading is activated
@@ -496,7 +504,8 @@ public class WarpScriptMacroRepository extends Thread {
       //
       // Execute the code
       //
-      stack.execMulti(sb.toString());
+      String source = sb.toString();
+      stack.execMulti(source);
 
       //
       // Disable INCLUDE
@@ -544,6 +553,14 @@ public class WarpScriptMacroRepository extends Thread {
       macro.setSecure(true);
 
       macro.setNameRecursive(name);
+
+      // Store the origin of the macro
+      macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptMacroRepository.class.getCanonicalName());
+
+      // Store the macro source if instructed to
+      if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_SOURCE))) {
+        macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_SOURCE, source);
+      }
 
       return macro;
     } catch(Exception e) {

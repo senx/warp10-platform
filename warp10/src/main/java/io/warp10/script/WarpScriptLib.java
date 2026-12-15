@@ -1,5 +1,5 @@
 //
-//   Copyright 2019-2025  SenX S.A.S.
+//   Copyright 2019-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -389,6 +389,7 @@ import io.warp10.script.functions.MACROCONFIG;
 import io.warp10.script.functions.MACROFILLER;
 import io.warp10.script.functions.MACROFILTER;
 import io.warp10.script.functions.MACROMAPPER;
+import io.warp10.script.functions.MACROSRC;
 import io.warp10.script.functions.MACROTO;
 import io.warp10.script.functions.MACROTTL;
 import io.warp10.script.functions.MAKEGTS;
@@ -1277,6 +1278,7 @@ public class WarpScriptLib {
   public static final String TIMEON = "TIMEON";
   public static final String TIMEOFF = "TIMEOFF";
   public static final String MACROTTL = "MACROTTL";
+  public static final String MACROSRC = "MACROSRC";
   public static final String MACROTO = "MACRO->";
   public static final String TOMACRO = "->MACRO";
   public static final String WFON = "WFON";
@@ -2183,6 +2185,7 @@ public class WarpScriptLib {
     addNamedWarpScriptFunction(new REF(REF));
 
 
+    addNamedWarpScriptFunction(new MACROSRC(MACROSRC));
     addNamedWarpScriptFunction(new MACROTO(MACROTO));
     addNamedWarpScriptFunction(new TOMACRO(TOMACRO));
     addNamedWarpScriptFunction(new MACROTTL(MACROTTL));
@@ -3567,6 +3570,5 @@ public class WarpScriptLib {
     list.addAll(functions.keySet());
 
     return (ArrayList)list;
-
   }
 }

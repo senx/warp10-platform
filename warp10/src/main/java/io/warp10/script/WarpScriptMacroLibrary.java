@@ -314,6 +314,10 @@ public class WarpScriptMacroLibrary {
       }
     }
 
+    if (null != macro) {
+      macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptMacroLibrary.class.getCanonicalName());
+    }
+
     return macro;
   }
 }

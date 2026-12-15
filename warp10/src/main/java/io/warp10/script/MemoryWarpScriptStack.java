@@ -1,5 +1,5 @@
 //
-//   Copyright 2020-2024  SenX S.A.S.
+//   Copyright 2020-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -1325,6 +1325,10 @@ public class MemoryWarpScriptStack implements WarpScriptStack, Progressable {
 
     if (!(macro instanceof Macro)) {
       throw new WarpScriptException("'" + symbol + "' is not a macro.");
+    }
+
+    if (null == ((Macro) macro).getAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN)) {
+      ((Macro) macro).setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptStack.class.getCanonicalName());
     }
 
     return (Macro) macro;

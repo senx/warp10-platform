@@ -1,5 +1,5 @@
 //
-//   Copyright 2018-2025  SenX S.A.S.
+//   Copyright 2018-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -348,6 +348,10 @@ public interface WarpScriptStack {
    */
   public static final String ATTRIBUTE_WRAPPED_STATEMENT_FACTORY = "wrapped.statement.factory";
 
+  public static final String ATTRIBUTE_MACRO_ORIGIN = "origin";
+  public static final String ATTRIBUTE_MACRO_SOURCE = "source";
+  public static final String ATTRIBUTE_MACRO_URL = "url";
+
   /**
    * Index of RETURN_DEPTH counter
    */
@@ -668,6 +672,8 @@ public interface WarpScriptStack {
   String CAPABILITY_MAXPIXELS = "maxpixels";
   String CAPABILITY_MAXRECURSION = "maxrecursion";
   String CAPABILITY_MAXSYMBOLS = "maxsymbols";
+
+  String CAPABILITY_MACROSRC = "macrosrc";
 
   /**
    * Retrieve the StoreClient instance associated with this stack.
