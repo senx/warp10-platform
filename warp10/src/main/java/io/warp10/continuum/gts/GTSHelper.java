@@ -9415,6 +9415,7 @@ public class GTSHelper {
    * @param metadata Metadata to represent
    * @param forSearch Set to true if the result is for searching, in that case for empty values of labels, '~$' will be produced, otherwise '='
    * @param searchSyntax Set to true to indicate that the label values may represent exact matches ('= ...') or regexp ('~....') and should be treated accordingly
+   * @param hasRegexp Set to true to consider label values starting with '~' as regular expressions
    */
   public static String buildSelector(Metadata metadata, boolean forSearch, boolean hasRegexp) {
     StringBuilder sb = new StringBuilder();
