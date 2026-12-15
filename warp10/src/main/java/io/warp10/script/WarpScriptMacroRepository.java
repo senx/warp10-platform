@@ -1,5 +1,5 @@
 //
-//   Copyright 2018-2021  SenX S.A.S.
+//   Copyright 2018-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -243,6 +243,14 @@ public class WarpScriptMacroRepository extends Thread {
       macro = (Macro) macros.get(name);
     }
 
+    boolean ondemand = WarpScriptMacroRepository.ondemand;
+
+    // If force is true, force ondemand and nullify macro
+    if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+      ondemand = true;
+      macro = null;
+    }
+
     // Check if macro has expired when ondemand loading is activated
     if (ondemand && null != macro && macro.isExpired()) {
       macro = null;
@@ -458,6 +466,10 @@ public class WarpScriptMacroRepository extends Thread {
 
       Macro old = macros.get(name);
 
+      if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+        old = null;
+      }
+
       // Re-use the same macro if its fingerprint did not change and it has not expired
       if (null != old && hash == old.getFingerprint() && (ondemand && !old.isExpired())) {
         return old;
@@ -496,7 +508,8 @@ public class WarpScriptMacroRepository extends Thread {
       //
       // Execute the code
       //
-      stack.execMulti(sb.toString());
+      String source = sb.toString();
+      stack.execMulti(source);
 
       //
       // Disable INCLUDE
@@ -545,6 +558,14 @@ public class WarpScriptMacroRepository extends Thread {
 
       macro.setNameRecursive(name);
 
+      // Store the origin of the macro
+      macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptMacroRepository.class.getCanonicalName());
+
+      // Store the macro source if instructed to
+      if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_SOURCE))) {
+        macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_SOURCE, source);
+      }
+
       return macro;
     } catch(Exception e) {
       // Replace macro with a FAIL indicating the error message
@@ -556,6 +577,7 @@ public class WarpScriptMacroRepository extends Thread {
         macro.setExpiry(System.currentTimeMillis() + Math.max(delay / 2, failedTtl));
       }
       macro.setFingerprint(0L);
+      macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptMacroRepository.class.getCanonicalName());
       return macro;
     } finally {
       WarpScriptStackRegistry.unregister(stack);

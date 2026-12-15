@@ -1,5 +1,5 @@
 //
-//   Copyright 2019-2025  SenX S.A.S.
+//   Copyright 2019-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -39,6 +39,7 @@ import org.slf4j.LoggerFactory;
 
 import io.warp10.Revision;
 import io.warp10.ThrowableUtils;
+import io.warp10.WarpConfig;
 import io.warp10.continuum.Configuration;
 import io.warp10.continuum.sensision.SensisionConstants;
 import io.warp10.continuum.store.Constants;
@@ -193,6 +194,12 @@ public class WarpFleetMacroRepository {
         synchronized(macros) {
           macro = macros.get(macroURL);
 
+          // If force is true, force ondemand and nullify macro
+          if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+            macros.remove(macroURL);
+            macro = null;
+          }
+
           //
           // If the macro has expired, remove it from the cache
           //
@@ -270,7 +277,8 @@ public class WarpFleetMacroRepository {
           //
           // Execute the code
           //
-          stack.execMulti(sb.toString());
+          String source = sb.toString();
+          stack.execMulti(source);
 
           //
           // Ensure the resulting stack is one level deep and has a macro on top
@@ -311,6 +319,16 @@ public class WarpFleetMacroRepository {
 
           macro.setSecure(true);
           macro.setNameRecursive(name);
+
+          // Store the origin of the macro
+          macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpFleetMacroRepository.class.getCanonicalName());
+          // Store the base URL, without the path as it may have confidential data
+          macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_URL, url.getProtocol() + "://" +  url.getHost() + (-1 != url.getPort() ? ":" + url.getPort() : "") + "/");
+
+          // Store the macro source if instructed to
+          if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_SOURCE))) {
+            macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_SOURCE, source);
+          }
 
           synchronized(macros) {
             macros.put(macroURL, macro);

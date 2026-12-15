@@ -1,5 +1,5 @@
 //
-//   Copyright 2021  SenX S.A.S.
+//   Copyright 2021-2026  SenX S.A.S.
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -55,6 +55,7 @@ public abstract class MacroResolver {
       Macro macro = resolver.findMacro(stack, name);
 
       if (null != macro) {
+        macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, resolver.getClass().getCanonicalName());
         return macro;
       }
     }

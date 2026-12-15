@@ -2339,4 +2339,7 @@ public class Configuration {
    * Flag (true/false) indicating whether or not to use capabilities for controlling access to debug functions. Defaults to true.
    */
   public static final String CONFIG_DEBUG_CAPABILITY = "debug.capability";
+
+  public static final String THREAD_PROPERTY_MACRO_FORCE = "macro.force";
+  public static final String THREAD_PROPERTY_MACRO_SOURCE = "macro.source";
 }
