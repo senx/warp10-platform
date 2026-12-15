@@ -220,7 +220,8 @@ public class WarpScriptMacroLibrary {
       // Execute the code
       //
 
-      stack.execMulti(sb.toString());
+      String source = sb.toString();
+      stack.execMulti(source);
 
       //
       // Disable INCLUDE
@@ -260,6 +261,11 @@ public class WarpScriptMacroLibrary {
         macro.setExpiry(Long.MAX_VALUE - 1);
       }
 
+      // Store the macro source if instructed to
+      if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_SOURCE))) {
+        macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_SOURCE, source);
+      }
+
       return macro;
     } catch (IOException ioe) {
       throw new WarpScriptException(ioe);
@@ -277,6 +283,10 @@ public class WarpScriptMacroLibrary {
     }
 
     Macro macro = (Macro) macros.get(name);
+
+    if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+      macro = null;
+    }
 
     //
     // The macro is not (yet) known, we will attempt to load it from the
