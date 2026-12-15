@@ -466,6 +466,10 @@ public class WarpScriptMacroRepository extends Thread {
 
       Macro old = macros.get(name);
 
+      if (Boolean.TRUE.equals(WarpConfig.getThreadProperty(Configuration.THREAD_PROPERTY_MACRO_FORCE))) {
+        old = null;
+      }
+
       // Re-use the same macro if its fingerprint did not change and it has not expired
       if (null != old && hash == old.getFingerprint() && (ondemand && !old.isExpired())) {
         return old;
@@ -573,6 +577,7 @@ public class WarpScriptMacroRepository extends Thread {
         macro.setExpiry(System.currentTimeMillis() + Math.max(delay / 2, failedTtl));
       }
       macro.setFingerprint(0L);
+      macro.setAttribute(WarpScriptStack.ATTRIBUTE_MACRO_ORIGIN, WarpScriptMacroRepository.class.getCanonicalName());
       return macro;
     } finally {
       WarpScriptStackRegistry.unregister(stack);
